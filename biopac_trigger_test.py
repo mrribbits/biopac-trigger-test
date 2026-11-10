@@ -25,16 +25,16 @@ PIXEL_SIZE = 4      # trigger patch in screen pixels; only the top-left pixel ma
 TRIGGER_RED = 1     # red value for the start pulse -> DATAPixx3 bit 0 (pin 1)
 END_CODE = 99
 
-# blue bit, DATAPixx3 bit, DATAPixx3 DB25 pin, STP100D pin, MP160 channel
+# blue bit, top-left pixel RGB, DATAPixx3 bit, DATAPixx3 DB25 pin, STP100D pin, MP160 channel
 BITS = [
-    (0, 16, 9, "2", "D8"),
-    (1, 17, 22, "3", "D9"),
-    (2, 18, 10, "4", "D10"),
-    (3, 19, 23, "5", "D11"),
-    (4, 20, 11, "6", "D12"),
-    (5, 21, 24, "7", "D13"),
-    (6, 22, 12, "8", "D14"),
-    (7, 23, 25, "10 (on hold)", "D4 (on hold)"),
+    (0, (0, 0, 1),   16,  9, "2",            "D8"),
+    (1, (0, 0, 2),   17, 22, "3",            "D9"),
+    (2, (0, 0, 4),   18, 10, "4",            "D10"),
+    (3, (0, 0, 8),   19, 23, "5",            "D11"),
+    (4, (0, 0, 16),  20, 11, "6",            "D12"),
+    (5, (0, 0, 32),  21, 24, "7",            "D13"),
+    (6, (0, 0, 64),  22, 12, "8",            "D14"),
+    (7, (0, 0, 128), 23, 25, "10 (on hold)", "D4 (on hold)"),
 ]
 
 KEYMAP = {str(i + 1): i for i in range(8)}
@@ -75,8 +75,8 @@ def describe(red, blue):
         lines.append("START TRIGGER: DATAPixx3 bit 0 / pin 1 -> STP100D TRIG")
     high = [b for b in BITS if blue & (1 << b[0])]
     if high:
-        for bb, dbit, dpin, spin, ch in high:
-            lines.append(f"  value {1 << bb:>3}: DATAPixx3 bit {dbit} (pin {dpin})"
+        for bb, rgb, dbit, dpin, spin, ch in high:
+            lines.append(f"  RGB {rgb}: DATAPixx3 bit {dbit} (pin {dpin})"
                          f" -> STP100D pin {spin} -> {ch}")
     elif not red:
         lines.append("  all lines low")
@@ -128,7 +128,7 @@ def main():
                 running = False
                 break
             if key in KEYMAP:
-                blue = 1 << KEYMAP[key]
+                blue = BITS[KEYMAP[key]][1][2]
                 print(f"{clock.getTime():8.3f}  marker {blue}")
                 show(0, blue)
             elif key in ("0", "num_0"):
@@ -146,7 +146,7 @@ def main():
             elif key == "a":
                 aborted = False
                 for i in range(8):
-                    blue = 1 << i
+                    blue = BITS[i][1][2]
                     print(f"{clock.getTime():8.3f}  auto-walk marker {blue}")
                     t0 = clock.getTime()
                     while clock.getTime() - t0 < 1.0:
