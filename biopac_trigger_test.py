@@ -14,8 +14,9 @@ Keys
   Esc   quit
 
 Watch AcqKnowledge "Marker code" and the MEG trigger channel while pressing keys.
-Plan A (bit 23 -> STP100D pin 10 / ch 4) is on hold, so key 8 should show on the
-MEG only; BIOPAC should read 0 for it.
+Key 8 (bit 23) goes to STP100D pin 9 / D15, so BIOPAC should read 128 for it, as
+the MEG does. This needs D15 held low when the MP160 powers on: start the DATAPixx3
+and this script first, then the MP160, then AcqKnowledge.
 """
 
 from psychopy import visual, event, core
@@ -27,14 +28,14 @@ END_CODE = 99
 
 # blue bit, top-left pixel RGB, DATAPixx3 bit, DATAPixx3 DB25 pin, STP100D pin, MP160 channel
 BITS = [
-    (0, (0, 0, 1),   16,  9, "2",            "D8"),
-    (1, (0, 0, 2),   17, 22, "3",            "D9"),
-    (2, (0, 0, 4),   18, 10, "4",            "D10"),
-    (3, (0, 0, 8),   19, 23, "5",            "D11"),
-    (4, (0, 0, 16),  20, 11, "6",            "D12"),
-    (5, (0, 0, 32),  21, 24, "7",            "D13"),
-    (6, (0, 0, 64),  22, 12, "8",            "D14"),
-    (7, (0, 0, 128), 23, 25, "10 (on hold)", "D4 (on hold)"),
+    (0, (0, 0, 1),   16,  9, "2", "D8"),
+    (1, (0, 0, 2),   17, 22, "3", "D9"),
+    (2, (0, 0, 4),   18, 10, "4", "D10"),
+    (3, (0, 0, 8),   19, 23, "5", "D11"),
+    (4, (0, 0, 16),  20, 11, "6", "D12"),
+    (5, (0, 0, 32),  21, 24, "7", "D13"),
+    (6, (0, 0, 64),  22, 12, "8", "D14"),
+    (7, (0, 0, 128), 23, 25, "9", "D15"),
 ]
 
 KEYMAP = {str(i + 1): i for i in range(8)}
